@@ -44,7 +44,7 @@ for f in (DB, DB + "-journal"):
 try:
     if run(["php", "build/setup_db.php"]) != 0:
         sys.exit("::error::Could not create the build database.")
-    if run(["php", "cron/discover.php", "data/catalog.json"]) != 0:
+    if run(["php", "cron/discover.php", os.environ.get("IB_CATALOG", "data/catalog.json")]) != 0:
         sys.exit("::error::No products came back from Flipkart. Check the log above: a wrong ID or token shows as HTTP 401 or 403. Nothing was published.")
 
     server = subprocess.Popen(["php", "-S", f"127.0.0.1:{PORT}", "-t", ROOT], cwd=ROOT, env=ENV,

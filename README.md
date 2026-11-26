@@ -24,6 +24,28 @@ Things the site cannot enforce for you:
 
 This is a summary of the published terms, not legal advice. Terms change; check the current versions.
 
+## Live site on GitHub Pages (automatic)
+
+`.github/workflows/build-site.yml` rebuilds the GitHub Pages site every 6 hours with real products:
+
+1. `cron/discover.php` searches the Flipkart Affiliate API with the queries in `data/catalog.json` and keeps in-stock matches.
+2. If the Amazon secrets are set, it looks each product up on Amazon and shows Amazon only when the brand, model words, RAM/storage (or mAh for power banks) and a believable price all match. Unsure matches are left out rather than guessed. Pairs you add in `data/catalog.json` (`{"pid": ..., "asin": ...}`) are always used.
+3. `build/build_static.py` renders every page to static HTML and publishes it to the `gh-pages` branch.
+
+Add these in **Settings > Secrets and variables > Actions > New repository secret**, then run **Actions > Build live site > Run workflow**:
+
+| Secret | Value |
+|---|---|
+| `FLIPKART_AFFILIATE_ID` | Your Flipkart tracking ID |
+| `FLIPKART_AFFILIATE_TOKEN` | Your Flipkart API token |
+| `AMAZON_CREDENTIAL_ID` | Creators API credential ID (optional) |
+| `AMAZON_CREDENTIAL_SECRET` | Creators API credential secret (optional) |
+| `AMAZON_PARTNER_TAG` | Your Amazon tracking ID, e.g. `yourtag-21` (optional) |
+
+Secrets stay private even though the repo is public. Never put keys in any file in this repo.
+The static site has no admin panel, votes or poll. Built pages show the full date with every price and hide prices more than 24 hours old if the job stops.
+GitHub may pause scheduled jobs on public repos after 60 days without activity; re-enable it from the Actions tab.
+
 ## Set up on Hostinger
 
 1. **Upload.** In hPanel open File Manager, go to `public_html`, upload the zip and extract it so that `index.php` sits directly inside `public_html`. You can also deploy from this repo with hPanel > Advanced > Git.

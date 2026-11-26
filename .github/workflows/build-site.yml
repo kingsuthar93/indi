@@ -1,9 +1,10 @@
 name: Build live site
 
-# Fetches real products from the Flipkart Affiliate API and rebuilds the GitHub Pages site.
+# Fetches real products from the Flipkart Affiliate API (and matches them on Amazon) and rebuilds the GitHub Pages site.
 # Prices are refreshed every 6 hours; pages hide any price older than 24 hours.
 # Needs repository secrets FLIPKART_AFFILIATE_ID and FLIPKART_AFFILIATE_TOKEN
 # (Settings > Secrets and variables > Actions). Without them the job publishes nothing.
+# Optional: AMAZON_CREDENTIAL_ID, AMAZON_CREDENTIAL_SECRET and AMAZON_PARTNER_TAG add Amazon prices.
 
 on:
   schedule:
@@ -35,6 +36,9 @@ jobs:
         env:
           FLIPKART_AFFILIATE_ID: ${{ secrets.FLIPKART_AFFILIATE_ID }}
           FLIPKART_AFFILIATE_TOKEN: ${{ secrets.FLIPKART_AFFILIATE_TOKEN }}
+          AMAZON_CREDENTIAL_ID: ${{ secrets.AMAZON_CREDENTIAL_ID }}
+          AMAZON_CREDENTIAL_SECRET: ${{ secrets.AMAZON_CREDENTIAL_SECRET }}
+          AMAZON_PARTNER_TAG: ${{ secrets.AMAZON_PARTNER_TAG }}
           SOCIAL_INSTAGRAM: ${{ vars.SOCIAL_INSTAGRAM }}
           SOCIAL_YOUTUBE: ${{ vars.SOCIAL_YOUTUBE }}
           SOCIAL_FACEBOOK: ${{ vars.SOCIAL_FACEBOOK }}

@@ -14,8 +14,17 @@ $c['flipkart'] = [
     'affiliate_token' => $env('FLIPKART_AFFILIATE_TOKEN'),
     'api_base'        => $env('FLIPKART_API_BASE', 'https://affiliate-api.flipkart.net/affiliate'),
 ];
-// Amazon needs each product's ASIN; the automatic build lists Flipkart products only for now.
-$c['amazon']['enabled'] = false;
+// Amazon is used only when all three secrets are set. Products are matched to Amazon listings by cron/discover.php.
+$c['amazon'] = [
+    'enabled'            => $env('AMAZON_CREDENTIAL_ID') !== '' && $env('AMAZON_CREDENTIAL_SECRET') !== '' && $env('AMAZON_PARTNER_TAG') !== '',
+    'credential_id'      => $env('AMAZON_CREDENTIAL_ID'),
+    'credential_secret'  => $env('AMAZON_CREDENTIAL_SECRET'),
+    'credential_version' => $env('AMAZON_CREDENTIAL_VERSION', '3.2'),
+    'partner_tag'        => $env('AMAZON_PARTNER_TAG'),
+    'marketplace'        => 'www.amazon.in',
+    'api_base'           => $env('AMAZON_API_BASE', 'https://creatorsapi.amazon/catalog/v1'),
+    'token_url'          => $env('AMAZON_TOKEN_URL'),
+];
 $c['social'] = ['instagram' => $env('SOCIAL_INSTAGRAM'), 'youtube' => $env('SOCIAL_YOUTUBE'), 'facebook' => $env('SOCIAL_FACEBOOK')];
 $c['price_tracking'] = false;
 return $c;
