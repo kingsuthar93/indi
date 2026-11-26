@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+
+# Keep configuration, code and the fetch script private.
+RewriteRule ^(app|cron)/ - [F,L]
+
+# Clean links.
+RewriteRule ^p/([^/]+)/?$ product.php?slug=$1 [L,QSA]
+RewriteRule ^best/([^/]+)/under-([0-9]+)/?$ best.php?cat=$1&under=$2 [L,QSA]
+RewriteRule ^compare/([^/]+)/([^/]+)/?$ compare.php?a=$1&b=$2 [L,QSA]
+RewriteRule ^blog/?$ blog.php [L,QSA]
+RewriteRule ^blog/([^/]+)/?$ blog.php?slug=$1 [L,QSA]
+RewriteRule ^go/([0-9]+)/([af])/?$ go.php?id=$1&s=$2 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
