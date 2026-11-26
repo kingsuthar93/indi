@@ -163,6 +163,8 @@ a.store-row{grid-template-columns:minmax(0,1fr) auto auto}
 .store-row.win{border-color:var(--win);background:var(--win-soft)}
 .sn{font-weight:600;font-size:.95rem;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
 .asof{font-weight:400;font-size:.74rem;color:var(--muted);white-space:nowrap}
+.demo-note{background:var(--warn-soft);color:var(--ink);font-size:.86rem}
+.demo-note .wrap{padding-block:8px}
 .price-note{font-size:.8rem;color:var(--muted);margin-top:8px}
 .price-note a{color:inherit}
 .cheaper{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.03em;border-radius:6px;padding:2px 7px;background:var(--win);color:var(--surface);white-space:nowrap}

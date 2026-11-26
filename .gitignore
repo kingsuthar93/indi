@@ -1,3 +1,5 @@
 app/config.php
 *.sqlite
 .DS_Store
+_site/
+.build.sqlite*

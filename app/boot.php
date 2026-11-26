@@ -123,7 +123,9 @@ function as_of(?string $ts): string
 {
     if (!$ts) return '';
     $t = strtotime($ts);
-    return 'as of ' . (date('Y-m-d', $t) === date('Y-m-d') ? date('g:i a', $t) : date('j M, g:i a', $t));
+    // A built (static) page is read on later days, so it always shows the date too.
+    $sameDay = !cfg('static') && date('Y-m-d', $t) === date('Y-m-d');
+    return 'as of ' . ($sameDay ? date('g:i a', $t) : date('j M, g:i a', $t));
 }
 
 const PRICE_DISCLAIMER = 'Product prices and availability are accurate as of the date/time indicated and are subject to change.';
@@ -243,7 +245,9 @@ function advice(array $p): string
         }
         if ($p['best'] !== null) {
             $other = $p['win'] === 'a' ? 'f' : 'a';
-            return 'We have a current price from ' . store_name($p['win']) . ' only.' . (($other === 'a' ? $p['goA'] : $p['goF']) ? ' Tap ' . store_name($other) . ' to see its price there.' : '');
+            return ($other === 'a' ? $p['goA'] : $p['goF'])
+                ? 'We have a current price from ' . store_name($p['win']) . '. Tap ' . store_name($other) . ' to see its price there.'
+                : 'Available on ' . store_name($p['win']) . '.';
         }
         return 'Tap a store to see today\'s price.';
     }
@@ -385,6 +389,7 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 function page_foot(array $data = []): void
 {
     $data += ['csrf' => csrf(), 'api' => url('api'), 'tracking' => tracking()];
+    if (cfg('static')) $data += ['static' => true, 'builtAt' => time()];
     ?>
 <footer><div class="wrap">
   <p><strong>Affiliate disclosure.</strong> <?= e(cfg('site_name')) ?> earns a commission from qualifying purchases made through links to Amazon and Flipkart, at no extra cost to you. As an Amazon Associate we earn from qualifying purchases.</p>

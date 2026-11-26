@@ -27,7 +27,7 @@ if ($slug !== '') {
     <h2 class="h-sub">Today's best <?= e(strtolower($cats[$post['cat']] ?? 'deals')) ?></h2>
     <div class="list">
       <?php foreach ($rel as $p): ?>
-      <div class="list-row"><?= thumb($p) ?><div><a href="<?= e($p['url']) ?>"><strong><?= e($p['name']) ?></strong></a><small><?= money($p['best']) ?> on <?= store_name($p['win']) ?><?= $p['score'] !== null ? ' · deal score ' . $p['score'] . '/10' : '' ?></small></div>
+      <div class="list-row"><?= thumb($p) ?><div><a href="<?= e($p['url']) ?>"><strong><?= e($p['name']) ?></strong></a><small class="js-price"><?= money($p['best']) ?> on <?= store_name($p['win']) ?><?= $p['score'] !== null ? ' · deal score ' . $p['score'] . '/10' : '' ?></small></div>
         <a class="btn btn-ghost" href="<?= e($p['url']) ?>">See prices</a></div>
       <?php endforeach; ?>
     </div>

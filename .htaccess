@@ -2,7 +2,7 @@ Options -Indexes
 RewriteEngine On
 
 # Keep configuration, code and the fetch script private.
-RewriteRule ^(app|cron)/ - [F,L]
+RewriteRule ^(app|cron|data|build)/ - [F,L]
 
 # Clean links.
 RewriteRule ^p/([^/]+)/?$ product.php?slug=$1 [L,QSA]

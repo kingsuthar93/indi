@@ -26,9 +26,9 @@ page_head("Best $name under " . money($under) . " ($month)", "The best $name und
     <article class="list-row tall">
       <span class="rank"><?= $i + 1 ?></span>
       <div><h2 class="h-row"><a href="<?= e($p['url']) ?>"><?= e($p['name']) ?></a></h2><small><?= e($p['spec']) ?></small>
-        <small>Amazon <?= $p['a'] !== null ? money($p['a']) . ' ' . e($p['asOfA']) : 'check price' ?> · Flipkart <?= $p['f'] !== null ? money($p['f']) . ' ' . e($p['asOfF']) : 'check price' ?></small>
+        <small class="js-price">Amazon <?= $p['a'] !== null ? money($p['a']) . ' ' . e($p['asOfA']) : 'check price' ?> · Flipkart <?= $p['f'] !== null ? money($p['f']) . ' ' . e($p['asOfF']) : 'check price' ?></small>
         <?= seal($p) ?></div>
-      <div class="right"><div><span class="num big-price"><?= money($p['best']) ?></span><small>on <?= store_name($p['win']) ?></small></div>
+      <div class="right"><div class="js-price"><span class="num big-price"><?= money($p['best']) ?></span><small>on <?= store_name($p['win']) ?></small></div>
         <?php if ($go): ?><a class="btn btn-rani" href="<?= e($go) ?>" target="_blank" rel="nofollow sponsored noopener">Buy on <?= store_name($p['win']) ?></a><?php endif; ?></div>
     </article>
     <?php endforeach; ?>

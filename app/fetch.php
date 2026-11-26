@@ -90,7 +90,7 @@ function amazon_get_items(array $asins, array &$log): array
 function flipkart_get_product(string $pid, array &$log): ?array
 {
     $c = cfg('flipkart');
-    $r = http_call('GET', 'https://affiliate-api.flipkart.net/affiliate/1.0/product.json?id=' . rawurlencode($pid), [
+    $r = http_call('GET', rtrim((string)cfg('flipkart.api_base', 'https://affiliate-api.flipkart.net/affiliate'), '/') . '/1.0/product.json?id=' . rawurlencode($pid), [
         'Fk-Affiliate-Id: ' . $c['affiliate_id'], 'Fk-Affiliate-Token: ' . $c['affiliate_token'],
     ]);
     if ($r['status'] !== 200 || !is_array($r['json'])) {
@@ -98,16 +98,45 @@ function flipkart_get_product(string $pid, array &$log): ?array
         return null;
     }
     $j = $r['json'];
-    $b = $j['productBaseInfoV1'] ?? ($j['products'][0]['productBaseInfoV1'] ?? ($j['productInfoList'][0]['productBaseInfoV1'] ?? null));
-    if (!$b) { $log[] = "Flipkart: no product data returned for $pid."; return null; }
+    $item = isset($j['productBaseInfoV1']) ? $j : ($j['productInfoList'][0] ?? ($j['products'][0] ?? null));
+    $x = is_array($item) ? flipkart_item($item) : null;
+    if (!$x) { $log[] = "Flipkart: no product data returned for $pid."; return null; }
+    return $x;
+}
+
+/** Turns one Flipkart API product into the fields the site uses. Price is null when out of stock. */
+function flipkart_item(array $item): ?array
+{
+    $b = $item['productBaseInfoV1'] ?? null;
+    if (!$b || empty($b['productId'])) return null;
     $price = $b['flipkartSpecialPrice']['amount'] ?? ($b['flipkartSellingPrice']['amount'] ?? null);
-    $imgs = $b['imageUrls'] ?? [];
+    $imgs = is_array($b['imageUrls'] ?? null) ? $b['imageUrls'] : [];
+    $specs = array_values(array_filter((array)($item['categorySpecificInfoV1']['keySpecs'] ?? []), 'is_string'));
+    $cat = $b['categoryPath'] ?? '';
     return [
-        'title' => $b['title'] ?? '',
-        'image' => $imgs['400x400'] ?? ($imgs ? reset($imgs) : ''),
+        'pid'   => (string)$b['productId'],
+        'title' => trim((string)($b['title'] ?? '')),
+        'brand' => (string)($b['productBrand'] ?? ''),
+        'spec'  => implode(' · ', array_slice($specs, 0, 3)),
+        'cat'   => is_string($cat) ? $cat : json_encode($cat),
+        'image' => $imgs['400x400'] ?? ($imgs['200x200'] ?? ($imgs ? (string)reset($imgs) : '')),
         'price' => ($price !== null && !empty($b['inStock'])) ? (int)round((float)$price) : null,
-        'url'   => $b['productUrl'] ?? '',
+        'url'   => (string)($b['productUrl'] ?? ''),
     ];
+}
+
+/** Keyword search, up to 10 results. */
+function flipkart_search(string $query, array &$log, int $count = 10): array
+{
+    $c = cfg('flipkart');
+    $r = http_call('GET', rtrim((string)cfg('flipkart.api_base', 'https://affiliate-api.flipkart.net/affiliate'), '/') . '/1.0/search.json?query=' . rawurlencode($query) . '&resultCount=' . max(1, min(10, $count)), [
+        'Fk-Affiliate-Id: ' . $c['affiliate_id'], 'Fk-Affiliate-Token: ' . $c['affiliate_token'],
+    ]);
+    if ($r['status'] !== 200 || !is_array($r['json'])) {
+        $log[] = "Flipkart: search \"$query\" failed (HTTP " . $r['status'] . '). ' . substr($r['raw'] ?: $r['error'], 0, 200);
+        return [];
+    }
+    return array_values(array_filter(array_map('flipkart_item', (array)($r['json']['productInfoList'] ?? []))));
 }
 
 /* ---------- email (only used when price tracking is switched on) ---------- */

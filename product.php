@@ -67,7 +67,7 @@ page_head($title, $desc, ['canonical' => $p['url'], 'body' => $go ? 'has-buybar'
     <h2 class="h-sub">Compare with other <?= e(strtolower($cats[$p['cat']] ?? 'products')) ?></h2>
     <div class="list">
       <?php foreach ($others as $o): ?>
-      <div class="list-row"><?= thumb($o) ?><div><a href="<?= e($o['url']) ?>"><strong><?= e($o['name']) ?></strong></a><small><?= money($o['best']) ?> on <?= store_name($o['win']) ?> · <?= e($o['win'] === 'a' ? $o['asOfA'] : $o['asOfF']) ?></small></div>
+      <div class="list-row"><?= thumb($o) ?><div><a href="<?= e($o['url']) ?>"><strong><?= e($o['name']) ?></strong></a><small class="js-price"><?= money($o['best']) ?> on <?= store_name($o['win']) ?> · <?= e($o['win'] === 'a' ? $o['asOfA'] : $o['asOfF']) ?></small></div>
         <a class="btn btn-ghost" href="<?= e(url('compare', ['a' => $p['slug'], 'b' => $o['slug']])) ?>">Compare</a></div>
       <?php endforeach; ?>
     </div>

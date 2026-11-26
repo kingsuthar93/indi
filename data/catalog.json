@@ -1,0 +1,34 @@
+{
+  "_help": "Which real products the automatic GitHub build fetches from Flipkart. Each category runs its search queries and keeps up to per_query in-stock results whose title matches one of the match words and whose price is at least min_price. Add exact Flipkart Product IDs (the code after pid= in a Flipkart link) under pids to always include those products.",
+  "per_query": 4,
+  "categories": {
+    "phones": {
+      "queries": ["5g mobile under 15000", "5g mobile under 25000", "5g mobile under 35000"],
+      "match": ["5g", "mobile", "phone"],
+      "exclude": ["cover", "case", "glass", "guard", "charger", "cable"],
+      "min_price": 6000,
+      "pids": []
+    },
+    "earbuds": {
+      "queries": ["tws earbuds bluetooth", "anc earbuds"],
+      "match": ["earbud", "tws", "earphone", "headset", "headphone"],
+      "exclude": ["case", "cover", "tips"],
+      "min_price": 500,
+      "pids": []
+    },
+    "watches": {
+      "queries": ["smartwatch bluetooth calling", "amoled smartwatch"],
+      "match": ["smartwatch", "smart watch", "watch"],
+      "exclude": ["strap", "band", "guard", "charger"],
+      "min_price": 900,
+      "pids": []
+    },
+    "power": {
+      "queries": ["power bank 20000mah", "power bank 10000mah fast charging"],
+      "match": ["power bank", "powerbank"],
+      "exclude": ["case", "cover"],
+      "min_price": 500,
+      "pids": []
+    }
+  }
+}

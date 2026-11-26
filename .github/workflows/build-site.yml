@@ -1,0 +1,53 @@
+name: Build live site
+
+# Fetches real products from the Flipkart Affiliate API and rebuilds the GitHub Pages site.
+# Prices are refreshed every 6 hours; pages hide any price older than 24 hours.
+# Needs repository secrets FLIPKART_AFFILIATE_ID and FLIPKART_AFFILIATE_TOKEN
+# (Settings > Secrets and variables > Actions). Without them the job publishes nothing.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, mbstring, pdo_sqlite
+
+      - name: Fetch products and build pages
+        env:
+          FLIPKART_AFFILIATE_ID: ${{ secrets.FLIPKART_AFFILIATE_ID }}
+          FLIPKART_AFFILIATE_TOKEN: ${{ secrets.FLIPKART_AFFILIATE_TOKEN }}
+          SOCIAL_INSTAGRAM: ${{ vars.SOCIAL_INSTAGRAM }}
+          SOCIAL_YOUTUBE: ${{ vars.SOCIAL_YOUTUBE }}
+          SOCIAL_FACEBOOK: ${{ vars.SOCIAL_FACEBOOK }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python3 build/build_static.py
+
+      - name: Publish to GitHub Pages
+        if: hashFiles('_site/index.html') != ''
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Update prices $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

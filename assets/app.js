@@ -13,6 +13,19 @@
   const sName = k => k === 'a' ? 'Amazon' : 'Flipkart';
   const TRACK = !!IB.tracking;
   const asOf = p => (p.win === 'a' ? p.asOfA : p.asOfF) || '';
+
+  /* A built (static) copy of the site has no server for votes or the poll. If the scheduled rebuild ever stops,
+     prices older than 24 hours are hidden, as both affiliate programmes require. */
+  const STATIC = !!IB.static;
+  const STALE = STATIC && IB.builtAt && (Date.now() / 1000 - IB.builtAt > 86400);
+  if (STALE) {
+    (IB.products || []).forEach(p => { p.a = p.f = p.best = null; p.win = null; p.save = 0; p.asOfA = p.asOfF = ''; });
+    $$('.sp').forEach(el => { el.textContent = 'Check price'; });
+    $$('.cheaper, .asof, .asof-l, .js-price, .loot-price, .loot .was, .buybar').forEach(el => el.remove());
+    document.body.classList.remove('has-buybar');
+    const main = $('main');
+    if (main) main.insertAdjacentHTML('afterbegin', '<div class="demo-note"><div class="wrap">These prices are more than 24 hours old, so we have hidden them. Tap a store to see today\'s price.</div></div>');
+  }
   const DEMO_LINK = 'Preview only. On your live site this opens the store through your affiliate link.';
   const goAttrs = href => IB.demo ? 'href="#" data-demo="' + esc(DEMO_LINK) + '"' : 'href="' + esc(href) + '" target="_blank" rel="nofollow sponsored noopener"';
 
@@ -188,7 +201,7 @@
       storeRows(p) + meter(p, true) +
       '<div class="card-foot">' + (go ? '<a class="btn btn-rani" ' + goAttrs(go) + '>Buy on ' + sName(p.win) + '</a>' : '<a class="btn btn-ghost" href="' + esc(p.url) + '">See prices</a>') +
       '<button class="ibtn" data-act="save" aria-pressed="' + !!bucket[p.id] + '" aria-label="Save ' + esc(p.name) + '">' + BUCKET + '</button>' +
-      '<button class="ibtn" data-act="up" aria-pressed="' + voted.has(String(p.id)) + '" aria-label="Like this deal">' + UP + '<span class="num">' + p.up + '</span></button></div></article>';
+      (STATIC ? '' : '<button class="ibtn" data-act="up" aria-pressed="' + voted.has(String(p.id)) + '" aria-label="Like this deal">' + UP + '<span class="num">' + p.up + '</span></button>') + '</div></article>';
   }
   let showAll = false;
   const PAGE = 6;
@@ -342,6 +355,7 @@
 
   /* ---- poll ---- */
   (function () {
+    if (STATIC) { const pp = $('#poll'); if (pp) pp.remove(); return; }
     const box = $('#pollOpts'); if (!box || !IB.poll) return;
     const poll = IB.poll;
     function render() {
